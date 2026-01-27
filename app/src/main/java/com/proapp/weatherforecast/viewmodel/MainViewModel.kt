@@ -4,9 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.proapp.weatherforecast.model.ForecastResponse
 import com.proapp.weatherforecast.model.HourlyForecast
+import com.proapp.weatherforecast.network.IoDispatcher
 import com.proapp.weatherforecast.repository.MainRepository
 import com.proapp.weatherforecast.network.ResponseWrapper
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,14 +21,15 @@ import kotlin.String
 
 @HiltViewModel
 class MainViewModel  @Inject constructor(
-    private val repository: MainRepository
+    private val repository: MainRepository,
+    @IoDispatcher private val dispatcher: CoroutineDispatcher = Dispatchers.IO
 ): ViewModel() {
 
     private val _forecast = MutableStateFlow<ResponseWrapper<Any?>>(ResponseWrapper.Loading)
     val forecastLive = _forecast.asStateFlow()
 
     fun forecast(latitude:Double, longitude:Double, hourly:String) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcher) {
             _forecast.value = ResponseWrapper.Loading
 
             when (val result = repository.forecast(latitude, longitude, hourly)) {

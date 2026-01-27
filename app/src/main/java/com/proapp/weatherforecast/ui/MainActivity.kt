@@ -6,7 +6,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Umbrella
@@ -34,11 +33,6 @@ class MainActivity : ComponentActivity() {
 
     private val mainViewModel: MainViewModel by viewModels()
 
-    override fun onStart() {
-        super.onStart()
-        callApi()
-    }
-
     fun callApi(){
         mainViewModel.forecast(
             latitude = 52.52,
@@ -51,6 +45,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
+            callApi()
             val state by mainViewModel.forecastLive.collectAsState()
             MaterialTheme {
                 Scaffold(
@@ -64,11 +59,19 @@ class MainActivity : ComponentActivity() {
                 ) { paddingValues ->
                     when (state) {
                         is ResponseWrapper.Loading ->
-                            CircularProgressIndicator(
-                                color = Color.Black,
-                                modifier = Modifier.size(48.dp),
-                                strokeWidth = 4.dp
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(paddingValues),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator(
+                                    color = Color.Black,
+                                    modifier = Modifier.size(48.dp),
+                                    strokeWidth = 4.dp
+                                )
+                            }
+
 
                         is ResponseWrapper.Success ->
                             MainContent (
@@ -95,19 +98,33 @@ fun MainContent(modifier: Modifier = Modifier, list: List<HourlyForecast>) {
             .padding(16.dp)
     ) {
 
-        CurrentWeather(list[0])
+        if(list.size>0) {
+            CurrentWeather(list[0])
 
-        Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-        Text(
-            text = "Next 24 Hours",
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold
-        )
+            Text(
+                text = "Next 24 Hours",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold
+            )
 
-        Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-        HourlyForecastList(list)
+            HourlyForecastList(list)
+        }else{
+            Box(
+                modifier = Modifier
+                    .fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "No record found",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = Color.Gray
+                )
+            }
+        }
     }
 }
 
